@@ -1,0 +1,551 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Free Gifts</title>
+    <!-- Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Swiper.js CSS --><link rel="stylesheet" href="https://unpkg.com/swiper/swiper-bundle.min.css" />
+    <style>
+        /* Custom font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(45deg, #f94144, #f3722c, #43aa8b, #4d908e, #277da1);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: white;
+            overscroll-behavior: none;
+            overflow: hidden; /* Prevent body scroll */
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Full-screen Swiper container */
+        .swiper-container {
+            width: 100%;
+            height: 100vh;
+        }
+
+        .swiper-slide {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 18px;
+            height: 100vh;
+            box-sizing: border-box;
+            /* Smooth slide transition using default Swiper settings is good */
+        }
+
+        /* Styling for the item card */
+        .gift-card {
+            width: 90%;
+            max-width: 400px;
+            background-color: #282828;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            transition: transform 0.3s ease-out; /* Smooth hover/active states */
+        }
+        
+        /* Square images for gift cards */
+        .gift-card img {
+            width: 250px; /* Fixed width */
+            height: 250px; /* Fixed height for square aspect ratio */
+            object-fit: cover;
+            border-radius: 1rem;
+            background-color: #333;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease-out;
+        }
+
+        .gift-card:hover img {
+            transform: scale(1.02);
+        }
+
+        /* Animated clone for the "add to cart" effect */
+        .fly-to-cart-clone {
+            position: fixed;
+            z-index: 100;
+            border-radius: 1rem;
+            object-fit: cover;
+            transition: all 0.7s cubic-bezier(0.68, -0.55, 0.27, 1.55); /* More bouncy transition */
+        }
+
+        /* Pop animation for the cart count */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.5); }
+            100% { transform: scale(1); }
+        }
+        .cart-count.pop {
+            animation: pop 0.3s ease-out;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.75);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px); /* Slightly stronger blur */
+            opacity: 0;
+            transition: opacity 0.4s ease-out; /* Slower, smoother fade */
+            pointer-events: none;
+        }
+        .modal-overlay:not(.hidden) {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-content {
+            background-color: #282828;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            max-height: 85vh; /* Allow a bit more height */
+            overflow-y: auto;
+            transform: scale(0.8); /* Start smaller */
+            opacity: 0;
+            transition: transform 0.4s cubic-bezier(0.68, -0.55, 0.27, 1.55), opacity 0.4s ease-out; /* Bouncy scale, smooth fade */
+        }
+        .modal-overlay:not(.hidden) .modal-content {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            background-color: #444;
+            border-radius: 99px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .progress-bar {
+            width: 0%;
+            height: 1.5rem;
+            background: linear-gradient(90deg, #f94144, #f3722c);
+            transition: width 0.3s ease-out; /* Smoother progress updates */
+            border-radius: 99px;
+            position: relative;
+            overflow: hidden;
+        }
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: progressStripe 2s linear infinite;
+        }
+        @keyframes progressStripe {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Input field focus */
+        .modal-content input:focus {
+            border-color: #f8961e; /* Orange focus ring */
+            box-shadow: 0 0 0 3px rgba(248, 150, 30, 0.5);
+        }
+
+        /* Particle Styles */
+        .particle-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 1; /* Ensure particles are behind modal content but above background */
+        }
+        .particle {
+            position: absolute;
+            background-color: white; /* Set in JS */
+            opacity: 0;
+            animation: confettiFall 4s linear forwards; /* New animation */
+            will-change: transform, opacity;
+        }
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-20px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(var(--rotate-end, 720deg));
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen">
+
+    <!-- Header with Shopping Cart --><header class="fixed top-0 left-0 right-0 z-50 p-6 flex justify-between items-center bg-gradient-to-b from-black/50 to-transparent">
+        <h1 class="text-xl font-bold text-white drop-shadow-lg">Free Gifts</h1>
+        <div id="cart-icon" class="relative cursor-pointer transition-transform duration-200 hover:scale-110 active:scale-95">
+            <!-- Shopping Cart Icon (using SVG) - Made larger --><svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white drop-shadow-lg">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <!-- Cart Count Badge --><span id="cart-count" class="cart-count absolute -top-2 -right-3 bg-red-600 text-white text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center border-2 border-black">
+                0
+            </span>
+        </div>
+    </header>
+
+    <!-- Swiper container for vertical feed --><div class="swiper-container">
+        <div class="swiper-wrapper" id="swiper-wrapper">
+            <!-- Slides will be injected by JavaScript --></div>
+    </div>
+
+    <!-- Cart Modal --><div id="modal-overlay" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold">Your Gifts</h2>
+                <button id="close-modal-btn" class="text-gray-400 hover:text-white transition-colors duration-200 text-3xl leading-none">&times;</button>
+            </div>
+            <div id="cart-item-list" class="flex flex-col gap-4 mb-6">
+                <!-- Cart items will be injected here --></div>
+            <div class="flex flex-col gap-4">
+                <label for="username" class="text-sm text-gray-300">Your TikTok Username:</label>
+                <input type="text" id="username-input" placeholder="@username" class="bg-gray-700 border border-gray-600 text-white rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all duration-200">
+                <button id="proceed-btn" class="w-full bg-red-500 hover:bg-red-600 active:bg-red-700 text-white font-bold py-3 px-6 rounded-full text-lg shadow-lg transition-all duration-200 transform active:scale-95">
+                    Proceed
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay --><div id="loading-overlay" class="modal-overlay hidden">
+        <div class="modal-content text-center">
+            <h2 class="text-2xl font-bold mb-6">Processing Your Gifts...</h2>
+            <div class="progress-bar-container mb-4">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <p id="progress-text" class="text-xl font-bold mb-4">0%</p>
+            <p id="loading-message" class="text-gray-300">Connecting to secure server...</p>
+        </div>
+    </div>
+
+    <!-- Success Overlay --><div id="success-overlay" class="modal-overlay hidden">
+        <div class="modal-content text-center relative overflow-hidden">
+            <div id="particle-container" class="particle-container"></div>
+            <h2 class="text-4xl font-extrabold mb-4 text-green-400 relative z-10">Congratulations!</h2>
+            <p class="text-lg text-gray-200 mb-8 relative z-10">Your gifts have been sent successfully!</p>
+            <button id="done-btn" class="w-full bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-full text-lg shadow-lg transition-all duration-200 transform active:scale-95 relative z-10">
+                Done
+            </button>
+        </div>
+    </div>
+
+    <!-- Swiper.js JS --><script src="https://unpkg.com/swiper/swiper-bundle.min.js"></script>
+
+    <script>
+        // Mock data for the gift items
+        const giftItems = [
+            {
+                name: 'TikTok Universe',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/8f471afbcebfda3841a6cc515e381f58~tplv-obj.webp'
+            },
+            {
+                name: 'Pegasus',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/f600a2495ab5d250e7da2066484a9383.png~tplv-obj.webp'
+            },
+            {
+                name: 'Valerian\'s Oath',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/27408e0429e288fc735e9f010da9fcf3.png~tplv-obj.webp'
+            },
+            {
+                name: 'King of Legends',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/3790b60a52697daa138bf8d0ec27242f.png~tplv-obj.webp'
+            },
+            {
+                name: 'Fire Phoenix',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp'
+            },
+            {
+                name: 'Thunder Falcon',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/26f3fbcda383e6093a19b8e7351a164c~tplv-obj.webp'
+            },
+            {
+                name: 'TikTok Stars',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b1667c891ed39fd68ba7252fff7a1e7c~tplv-obj.webp'
+            },
+            {
+                name: 'TikTok Universe+',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/b13105782e8bf8fbefaa83b7af413cee~tplv-obj.webp'
+            },
+            {
+                name: 'Leon and Lion',
+                imageUrl: 'https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp'
+            }
+        ];
+
+        const swiperWrapper = document.getElementById('swiper-wrapper');
+
+        // Function to create a slide
+        function createSlide(item) {
+            return `
+                <div class="swiper-slide">
+                    <div class="gift-card">
+                        <img src="${item.imageUrl}" alt="${item.name}" class="gift-image" onerror="this.src='https://placehold.co/250x250/cccccc/333333?text=Image+Error'">
+                        <h2 class="text-3xl font-bold">${item.name}</h2>
+                        <button 
+                            class="take-now-btn w-full bg-red-500 hover:bg-red-600 active:bg-red-700 text-white font-bold py-4 px-6 rounded-full text-lg shadow-lg transition-all duration-200 transform active:scale-95"
+                            data-name="${item.name}"
+                            data-image-url="${item.imageUrl}"
+                        >
+                            Take Now
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Populate the swiper with items (x5 for even smoother infinite loop illusion with more items)
+        const allSlides = [...giftItems, ...giftItems, ...giftItems, ...giftItems, ...giftItems]
+            .map(createSlide)
+            .join('');
+        swiperWrapper.innerHTML = allSlides;
+
+        // Initialize Swiper
+        const swiper = new Swiper('.swiper-container', {
+            direction: 'vertical',
+            loop: true,
+            mousewheel: true,
+            slidesPerView: 1,
+            spaceBetween: 0,
+            speed: 600, // Slightly slower transition for more perceived smoothness
+            grabCursor: true, // Show grab cursor
+        });
+
+        // --- Cart Logic ---
+        const cartIcon = document.getElementById('cart-icon');
+        const cartCount = document.getElementById('cart-count');
+        let cartItems = {}; // Store items and their counts
+
+        swiperWrapper.addEventListener('click', function(e) {
+            if (e.target.classList.contains('take-now-btn')) {
+                handleTakeNowClick(e.target);
+            }
+        });
+
+        function handleTakeNowClick(button) {
+            const card = button.closest('.gift-card');
+            const img = card.querySelector('.gift-image');
+            const imgRect = img.getBoundingClientRect();
+            
+            const cartRect = cartIcon.getBoundingClientRect();
+
+            const clone = document.createElement('img');
+            clone.src = img.src;
+            clone.classList.add('fly-to-cart-clone');
+            
+            clone.style.width = `${imgRect.width}px`;
+            clone.style.height = `${imgRect.height}px`;
+            clone.style.top = `${imgRect.top}px`;
+            clone.style.left = `${imgRect.left}px`;
+            clone.style.opacity = '1';
+
+            document.body.appendChild(clone);
+
+            requestAnimationFrame(() => {
+                clone.style.width = '0px';
+                clone.style.height = '0px';
+                clone.style.top = `${cartRect.top + cartRect.height / 2}px`;
+                clone.style.left = `${cartRect.left + cartRect.width / 2}px`;
+                clone.style.opacity = '0';
+            });
+
+            const name = button.dataset.name;
+            const imageUrl = button.dataset.imageUrl;
+
+            if (cartItems[name]) {
+                cartItems[name].count++;
+            } else {
+                cartItems[name] = { count: 1, imageUrl: imageUrl };
+            }
+
+            const totalCount = Object.values(cartItems).reduce((sum, item) => sum + item.count, 0);
+            cartCount.textContent = totalCount;
+            
+            cartCount.classList.add('pop');
+            cartCount.onanimationend = () => {
+                cartCount.classList.remove('pop');
+            };
+
+            setTimeout(() => {
+                clone.remove();
+            }, 700);
+        }
+
+        // --- Modal Logic ---
+        const modalOverlay = document.getElementById('modal-overlay');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const cartItemList = document.getElementById('cart-item-list');
+        const proceedBtn = document.getElementById('proceed-btn');
+        const usernameInput = document.getElementById('username-input');
+
+        cartIcon.addEventListener('click', showCartModal);
+        closeModalBtn.addEventListener('click', hideCartModal);
+        modalOverlay.addEventListener('click', (e) => { // Close modal when clicking outside content
+            if (e.target === modalOverlay) {
+                hideCartModal();
+            }
+        });
+        proceedBtn.addEventListener('click', startLoadingProcess);
+
+        function showCartModal() {
+            cartItemList.innerHTML = '';
+            
+            if (Object.keys(cartItems).length === 0) {
+                cartItemList.innerHTML = '<p class="text-gray-400 text-center">Your cart is empty!</p>';
+            } else {
+                for (const [name, item] of Object.entries(cartItems)) {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'flex items-center gap-4 bg-gray-700 p-3 rounded-lg shadow-sm';
+                    itemEl.innerHTML = `
+                        <img src="${item.imageUrl}" alt="${name}" class="w-16 h-16 rounded-md object-cover">
+                        <div class="flex-1">
+                            <h3 class="font-semibold">${name}</h3>
+                        </div>
+                        <span class="text-xl font-bold text-red-400">x${item.count}</span>
+                    `;
+                    cartItemList.appendChild(itemEl);
+                }
+            }
+            modalOverlay.classList.remove('hidden');
+        }
+
+        function hideCartModal() {
+            modalOverlay.classList.add('hidden');
+        }
+
+        // --- Loading & Success Logic ---
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const loadingMessage = document.getElementById('loading-message');
+        const successOverlay = document.getElementById('success-overlay');
+        const doneBtn = document.getElementById('done-btn');
+
+        doneBtn.addEventListener('click', hideSuccessScreen);
+
+        function startLoadingProcess() {
+            const username = usernameInput.value;
+            if (username.trim() === '') {
+                usernameInput.classList.add('ring-2', 'ring-red-500');
+                usernameInput.placeholder = "Please enter a username!";
+                return;
+            }
+            usernameInput.classList.remove('ring-2', 'ring-red-500');
+            usernameInput.placeholder = "@username";
+
+            hideCartModal();
+            loadingOverlay.classList.remove('hidden');
+            simulateProgress();
+        }
+
+        let progressInterval;
+        const progressMessages = [
+            'Connecting to secure TikTok servers...',
+            'Authenticating user data...',
+            'Verifying gift eligibility...',
+            'Allocating free gifts to your account...',
+            'Encrypting transfer data...',
+            'Bypassing regional restrictions (if any)...',
+            'Finalizing gift distribution...',
+            'Cleaning up temporary files...'
+        ];
+        let currentMessageIndex = 0;
+
+        function simulateProgress() {
+            let progress = 0;
+            progressBar.style.width = '0%';
+            progressText.textContent = '0%';
+            currentMessageIndex = 0;
+            loadingMessage.textContent = progressMessages[currentMessageIndex];
+            
+            progressInterval = setInterval(() => {
+                progress += Math.floor(Math.random() * 7) + 3; // More dynamic progress
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(progressInterval);
+                    setTimeout(showSuccessScreen, 700); // Slightly longer pause at 100%
+                }
+
+                progressBar.style.width = `${progress}%`;
+                progressText.textContent = `${progress}%`;
+
+                // Update messages more often and randomly
+                if (progress > (currentMessageIndex + 1) * (100 / progressMessages.length) && currentMessageIndex < progressMessages.length - 1) {
+                    currentMessageIndex++;
+                    loadingMessage.textContent = progressMessages[currentMessageIndex];
+                }
+            }, 200); // Faster updates
+        }
+
+        function showSuccessScreen() {
+            loadingOverlay.classList.add('hidden');
+            successOverlay.classList.remove('hidden');
+            createParticles();
+            
+            cartItems = {};
+            cartCount.textContent = '0';
+            usernameInput.value = '';
+        }
+
+        function hideSuccessScreen() {
+            successOverlay.classList.add('hidden');
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particle-container');
+            container.innerHTML = '';
+            const colors = ['#f94144', '#f3722c', '#f8961e', '#f9c74f', '#90be6d', '#43aa8b', '#ffffff', '#e0e0e0']; // More colors
+            
+            for (let i = 0; i < 150; i++) { // More particles
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                const size = Math.floor(Math.random() * 12 + 5); // Varying sizes
+                const duration = Math.random() * 2 + 3; // 3s to 5s fall time
+                const delay = Math.random() * 4; // Staggered start up to 4s
+                const rotateEnd = Math.random() * 720 - 360; // Random rotation
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size * (Math.random() * 0.5 + 0.5)}px`; // Rectangular
+                particle.style.left = `${Math.random() * 100}vw`; // Start anywhere horizontally
+                particle.style.top = `-20px`; // Start just above screen
+                
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.setProperty('--rotate-end', `${rotateEnd}deg`);
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                
+                container.appendChild(particle);
+            }
+        }
+
+    </script>
+</body>
+</html>
